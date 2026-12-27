@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"os"
 	"strings"
 	"testing"
 
@@ -228,6 +229,48 @@ func TestTextFilterMatchesDescription(t *testing.T) {
 	a.applyFilter()
 	if len(a.visible) != 1 || a.visible[0].Name != "nginx.service" {
 		t.Errorf("visible = %v, want just nginx.service", names(a.visible))
+	}
+}
+
+func TestFilterAlternatives(t *testing.T) {
+	for _, c := range []struct {
+		filter, text string
+		want         bool
+	}{
+		{"", "nginx.service", true},
+		{" , ", "nginx.service", true},
+		{"docker.,nginx", "nginx.service", true},
+		{"docker., NGINX", "nginx.service", true},
+		{"docker.,nginx,", "sshd.service", false},
+	} {
+		if got := matchesFilter(c.filter, c.text); got != c.want {
+			t.Errorf("matchesFilter(%q, %q) = %v, want %v", c.filter, c.text, got, c.want)
+		}
+	}
+}
+
+func TestFilterFlagNarrowsUnitsAndTimers(t *testing.T) {
+	opts, err := parseFlags([]string{"--filter", "docker.,backup"}, os.Stdout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, _ := newTestApp(t)
+	a.filter = opts.filter
+	a.Update(a.loadUnits()())
+	if len(a.visible) == 0 || len(a.visible) == len(a.units) {
+		t.Errorf("visible = %d of %d units, want a part of them", len(a.visible), len(a.units))
+	}
+	a.timers = []systemd.Timer{
+		{Unit: "backup.timer", Activates: "backup.service"},
+		{Unit: "logrotate.timer", Activates: "logrotate.service"},
+		{Unit: "prune.timer", Activates: "docker.prune.service"},
+	}
+	a.mode = modeTimers
+	if a.rowCount() != 2 {
+		t.Errorf("rows = %d, want the 2 matching timers", a.rowCount())
+	}
+	if view := a.View(); strings.Contains(view, "logrotate") || !strings.Contains(view, "backup.timer") {
+		t.Errorf("the timers view does not follow the filter:\n%s", view)
 	}
 }
 

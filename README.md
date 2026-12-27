@@ -249,7 +249,7 @@ What is frozen is the contract a script or a habit can depend on:
 - the keys: every key the help screen (`?`) and [Keys](#keys) list, on the
   unit list, the journal, the unit file, timers and boot views, and in the
   unit forms (`tab`, `←`/`→`, `space`, `enter`, `esc`);
-- the flags: `--check`, `--demo`, `--report`, `--sudo`, `--theme` and
+- the flags: `--check`, `--demo`, `--filter`, `--report`, `--sudo`, `--theme` and
   `--version`, and the `TUI_SYSTEMD_*` configuration keys (`sudo`, `theme`,
   `journal_lines`);
 - the `--check` JSON: every field name and what it means. At the top level:
@@ -412,7 +412,7 @@ boot slow.
 | `g` / `G` | First / last row |
 | `pgup` / `pgdn` | Scroll a page |
 | `tab` | Cycle the state filter: all, failed, active, inactive |
-| `/` | Filter by name, description or state (`esc` clears) |
+| `/` | Filter by name, description or state; commas separate alternatives (`esc` clears) |
 | `s` / `x` | Start / stop the selected unit |
 | `r` / `l` | Restart / reload the selected unit |
 | `e` / `D` | Enable / disable the selected unit |
@@ -443,7 +443,8 @@ navigation: `j` for journal is worth more here than `j` for down, and `k`,
   visible too.
 - **Failed units sort first**, always. That is why you opened the tool.
 - Filter by state (`tab`) and by text across the name, the description and
-  every state field (`/`).
+  every state field (`/`). `tui-systemd --filter nginx,docker.` starts with the
+  filter set; the timers view follows it too.
 - Start, stop, restart, reload, enable, disable, mask and unmask a unit, and
   reload the systemd manager, each behind a command preview and a confirmation.
 - Read a unit's journal, and follow it.

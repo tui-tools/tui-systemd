@@ -368,17 +368,25 @@ func (a *app) catView() string {
 
 // timersView renders the timer list.
 func (a *app) timersView() string {
+	timers := a.visibleTimers()
+	subtitle := "timers  ·  esc to go back"
+	if a.filter != "" {
+		subtitle += "  ·  filter: " + a.filter
+	}
 	header := ui.Header{
 		Title:    "tui-systemd",
-		Subtitle: "timers  ·  esc to go back",
-		Facts:    []ui.Fact{{Label: "timers", Value: strconv.Itoa(len(a.timers))}},
+		Subtitle: subtitle,
+		Facts:    []ui.Fact{{Label: "timers", Value: strconv.Itoa(len(timers))}},
 	}.Render(a.theme, a.width)
 
 	var body string
-	if len(a.timers) == 0 {
+	if len(timers) == 0 {
 		message := "reading the timers…"
 		if !a.loading {
 			message = "no timers on this machine"
+		}
+		if len(a.timers) > 0 {
+			message = "no timer matches " + strconv.Quote(a.filter)
 		}
 		body = ui.EmptyState(a.theme, message, a.width, a.listHeight()+1)
 	} else {
@@ -393,8 +401,8 @@ func (a *app) timersView() string {
 			columns = append(columns,
 				ui.Column{Title: "ACTIVATES", Width: 24, Flex: true})
 		}
-		rows := make([][]string, 0, len(a.timers))
-		for _, timer := range a.timers {
+		rows := make([][]string, 0, len(timers))
+		for _, timer := range timers {
 			row := []string{
 				until(now, timer.Next),
 				since(now, timer.Last),
@@ -418,7 +426,7 @@ func (a *app) timersView() string {
 		{Key: "?", Desc: "help"},
 	}
 	return a.screen(header, body, hints,
-		strconv.Itoa(len(a.timers))+" timers  ·  esc to go back")
+		strconv.Itoa(len(timers))+" timers  ·  esc to go back")
 }
 
 // bootView renders the boot breakdown.
@@ -564,7 +572,7 @@ func helpKeys() []ui.KeyHint {
 		{Key: "↑ / ↓", Desc: "move the selection (ctrl+p / ctrl+n also work)"},
 		{Key: "g / G", Desc: "first / last row; pgup / pgdn scroll a page"},
 		{Key: "tab", Desc: "cycle the state filter: all, failed, active, inactive"},
-		{Key: "/", Desc: "filter by name, description or state (esc clears)"},
+		{Key: "/", Desc: "filter by name, description or state; commas mean \"or\" (esc clears)"},
 		{Key: "", Desc: ""},
 	}
 	hints = append(hints, actionHints()...)

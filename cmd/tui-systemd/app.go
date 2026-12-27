@@ -705,7 +705,8 @@ func (a *app) handleUnitsKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		a.cycleState(-1)
 	case "/":
 		a.input = ui.NewInput("Filter units", "name, description, state…", a.filter)
-		a.input.Help = "Matches the name, the description and every state. Empty clears the filter."
+		a.input.Help = "Matches the name, the description and every state. " +
+			"Commas separate alternatives. Empty clears the filter."
 		a.mode = modeFilter
 	case "ctrl+r":
 		a.loading = true
@@ -1026,18 +1027,45 @@ func (a *app) cycleState(delta int) {
 // applyFilter recomputes the visible units from the state and text filters.
 func (a *app) applyFilter() {
 	kept := make([]systemd.Unit, 0, len(a.units))
-	needle := strings.ToLower(a.filter)
 	for _, u := range a.units {
 		if !a.state.Match(u) {
 			continue
 		}
-		if needle != "" && !strings.Contains(strings.ToLower(unitHaystack(u)), needle) {
+		if !matchesFilter(a.filter, unitHaystack(u)) {
 			continue
 		}
 		kept = append(kept, u)
 	}
 	a.visible = kept
 	a.clampCursor()
+}
+
+// matchesFilter reports whether the text holds one of the filter's
+// comma-separated alternatives. A filter with none matches everything.
+func matchesFilter(filter, text string) bool {
+	text = strings.ToLower(text)
+	empty := true
+	for _, term := range strings.Split(strings.ToLower(filter), ",") {
+		if term = strings.TrimSpace(term); term == "" {
+			continue
+		}
+		if strings.Contains(text, term) {
+			return true
+		}
+		empty = false
+	}
+	return empty
+}
+
+// visibleTimers is the timer list the text filter lets through.
+func (a *app) visibleTimers() []systemd.Timer {
+	kept := make([]systemd.Timer, 0, len(a.timers))
+	for _, timer := range a.timers {
+		if matchesFilter(a.filter, timer.Unit+" "+timer.Activates) {
+			kept = append(kept, timer)
+		}
+	}
+	return kept
 }
 
 // selectByName moves the cursor to the visible unit with this name, and leaves
@@ -1071,7 +1099,7 @@ func (a *app) selectedUnit() (systemd.Unit, bool) {
 func (a *app) rowCount() int {
 	switch a.mode {
 	case modeTimers:
-		return len(a.timers)
+		return len(a.visibleTimers())
 	case modeBoot:
 		return len(a.blame)
 	default:

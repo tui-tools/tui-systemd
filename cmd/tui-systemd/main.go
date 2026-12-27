@@ -40,6 +40,7 @@ type options struct {
 	demo        bool
 	check       bool
 	report      bool
+	filter      string
 	themePath   string
 	sudo        string
 	showVersion bool
@@ -59,6 +60,8 @@ func parseFlags(args []string, out *os.File) (options, error) {
 		"read the machine and print the parsed model as JSON, then exit "+
 			"(no UI, no changes); exit 1 if the backend cannot be read")
 	fs.BoolVar(&opts.report, "report", false, reportUsage)
+	fs.StringVar(&opts.filter, "filter", "",
+		"start with this filter; commas separate alternatives, e.g. \"nginx,docker.\"")
 	fs.StringVar(&opts.themePath, "theme", "",
 		"path to an Omarchy-style colors.toml (overrides the config file)")
 	fs.StringVar(&opts.sudo, "sudo", "",
@@ -161,6 +164,7 @@ func run(args []string) error {
 
 	app := newApp(backend, theme.New(),
 		cfg.Int(keyJournalLines, systemd.DefaultJournalLines), backendCompat)
+	app.filter = opts.filter
 	program := tea.NewProgram(app, tea.WithAltScreen())
 	_, err = program.Run()
 	return err
