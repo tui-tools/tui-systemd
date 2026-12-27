@@ -471,7 +471,7 @@ navigation: `j` for journal is worth more here than `j` for down, and `k`,
   keys with separate confirmations. A unit you just created is the one place
   `enable --now` is offered, as its own second confirmation.
 - The journal is read-only and unfiltered; there is no priority or time filter.
-- **The timers view needs systemd 250 or newer**, which is when
+- **The timers view needs systemd 246 or newer**, which is when
   `list-timers --output=json` landed. The unit list works on older systemd.
 
 ## Compatibility
@@ -492,11 +492,11 @@ hidden; one below the minimum is marked as such and the tool still runs.
 | Version read with | `systemctl --version` |
 | Minimum | 230 |
 | Tested | `255`, `259`, `261` |
-| Version-gated features | `timers` (since 250), `boot-blame` (since 230), `verify-no-man` (since 235), `verify-recursive-errors` (since 250) |
+| Version-gated features | `timers` (since 246), `boot-blame` (since 230), `verify-no-man` (since 235), `verify-recursive-errors` (since 250) |
 
 | Versions | What changes |
 | --- | --- |
-| `<250` | `list-timers` has no JSON output, so the timers view is not offered: the text table cannot be parsed without mangling its timestamps |
+| `<246` | `list-timers` has no JSON output, so the timers view is not offered: the text table cannot be parsed without mangling its timestamps |
 | `<250` | `systemd-analyze verify` has no `--recursive-errors=no`, so the unit file check also prints what it thinks of the host units the staged ones depend on; those lines are shown as context and do not refuse the file, but a check that fails while naming only other units is still a refusal |
 | `<245` | `list-units --plain` is absent on some builds, so the unit list falls back to the decorated output |
 | `<235` | `systemd-analyze verify` has no `--man=no`, so the unit file check also opens every man page a unit's Documentation= names, and on a machine without man pages that lookup fails and the edit is refused |

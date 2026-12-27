@@ -141,7 +141,7 @@
       "features": [
         {
           "name": "timers",
-          "since": "250"
+          "since": "246"
         },
         {
           "name": "boot-blame",
@@ -158,7 +158,7 @@
       ],
       "notes": [
         {
-          "range": "<250",
+          "range": "<246",
           "impact": "`list-timers` has no JSON output, so the timers view is not offered: the text table cannot be parsed without mangling its timestamps"
         },
         {

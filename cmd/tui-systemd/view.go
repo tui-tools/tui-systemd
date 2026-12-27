@@ -507,7 +507,7 @@ func shortDuration(d time.Duration) string {
 }
 
 // shortHelpKeys is the single-line hint bar on the main screen. A view this
-// systemd cannot serve is not advertised: on a machine older than 250 the
+// systemd cannot serve is not advertised: on a machine older than 246 the
 // timers hint is left out rather than offered and then refused.
 func (a *app) shortHelpKeys() []ui.KeyHint {
 	hints := []ui.KeyHint{

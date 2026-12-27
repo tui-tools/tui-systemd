@@ -24,7 +24,7 @@ func TestEmbeddedManifestDeclaresSystemd(t *testing.T) {
 	if !ok {
 		t.Fatal("no systemd backend in the manifest")
 	}
-	if _, ok := compat.NewCaps("250", backend.Features).Since("timers"); !ok {
+	if _, ok := compat.NewCaps("246", backend.Features).Since("timers"); !ok {
 		t.Error("the manifest should declare when timers appeared")
 	}
 }
@@ -61,22 +61,28 @@ func TestTimersAreGatedOnTheSystemdVersion(t *testing.T) {
 		t.Error("the hint bar should offer timers on a machine that has them")
 	}
 
-	a.backendCompat = testCompat(t, "systemd 249")
+	// The first release whose list-timers honours --output=json.
+	a.backendCompat = testCompat(t, "systemd 246")
+	if !a.hasTimers() {
+		t.Error("246 has JSON timers")
+	}
+
+	a.backendCompat = testCompat(t, "systemd 245")
 	if a.hasTimers() {
-		t.Error("249 has no JSON timers")
+		t.Error("245 has no JSON timers")
 	}
 	if got := a.View(); strings.Contains(got, "t timers") {
-		t.Errorf("the hint bar should not offer timers on 249, got:\n%s", got)
+		t.Errorf("the hint bar should not offer timers on 245, got:\n%s", got)
 	}
 
 	if cmd := a.openTimers(); cmd != nil {
-		t.Error("opening the timers view on 249 should do nothing")
+		t.Error("opening the timers view on 245 should do nothing")
 	}
 	if a.mode == modeTimers {
 		t.Error("the app should have stayed on the unit list")
 	}
-	if !strings.Contains(a.status, "systemd 250 or newer") ||
-		!strings.Contains(a.status, "249") {
+	if !strings.Contains(a.status, "systemd 246 or newer") ||
+		!strings.Contains(a.status, "245") {
 		t.Errorf("status = %q, want the version requirement and the version found",
 			a.status)
 	}

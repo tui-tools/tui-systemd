@@ -175,7 +175,7 @@ func ParseTimers(out string) ([]Timer, error) {
 	var raw []timerJSON
 	if err := json.Unmarshal([]byte(out), &raw); err != nil {
 		return nil, fmt.Errorf("systemd: cannot read the timer list "+
-			"(needs systemd 250 or newer for `list-timers --output=json`): %w", err)
+			"(needs systemd 246 or newer for `list-timers --output=json`): %w", err)
 	}
 	timers := make([]Timer, 0, len(raw))
 	for _, r := range raw {

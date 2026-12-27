@@ -952,8 +952,8 @@ func (a *app) openJournal() tea.Cmd {
 }
 
 // hasTimers reports whether this systemd can produce a timer list the tool can
-// parse. The answer comes from the manifest (`timers` since 250), not from a
-// version comparison written here: `list-timers` grew --output=json in 250,
+// parse. The answer comes from the manifest (`timers` since 246), not from a
+// version comparison written here: `list-timers` grew --output=json in 246,
 // and its text table cannot be sliced into columns without mangling the
 // timestamps.
 func (a *app) hasTimers() bool {
@@ -964,7 +964,7 @@ func (a *app) hasTimers() bool {
 // names the version that would be needed and the one that is running, because
 // "unavailable" without a reason is what sends people to the issue tracker.
 func (a *app) timersUnavailable() string {
-	message := "the timers view needs systemd 250 or newer"
+	message := "the timers view needs systemd 246 or newer"
 	if since, ok := a.backendCompat.Caps().Since("timers"); ok {
 		message = "the timers view needs systemd " + since + " or newer"
 	}

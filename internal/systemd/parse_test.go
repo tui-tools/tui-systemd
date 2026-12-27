@@ -207,6 +207,24 @@ func TestParseTimers(t *testing.T) {
 	}
 }
 
+// The oldest list-timers that honours --output=json, as Fedora 33 prints it. A
+// timer with nothing scheduled has a null "next".
+func TestParseTimersSystemd246(t *testing.T) {
+	timers, err := ParseTimers(`[{"next":1798416000000000,"left":1798416000000000,"last":0,"passed":0,"unit":"demo.timer","activates":"demo.service"},{"next":null,"left":null,"last":1798338620745672,"passed":1798338620745672,"unit":"dnf-makecache.timer","activates":"dnf-makecache.service"}]`)
+	if err != nil {
+		t.Fatalf("ParseTimers: %v", err)
+	}
+	if len(timers) != 2 {
+		t.Fatalf("got %d timers, want 2", len(timers))
+	}
+	if timers[0].Next.IsZero() || !timers[0].Last.IsZero() {
+		t.Errorf("demo.timer = %+v, want a next run and no last one", timers[0])
+	}
+	if !timers[1].Next.IsZero() || timers[1].Last.IsZero() {
+		t.Errorf("dnf-makecache.timer = %+v, want a last run and no next one", timers[1])
+	}
+}
+
 func TestParseTimersRejectsText(t *testing.T) {
 	// The text table is deliberately unsupported: its time columns are
 	// right-aligned against narrower headers, so no column offset slices them
@@ -217,7 +235,7 @@ func TestParseTimersRejectsText(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected an error for the text table")
 	}
-	if got := err.Error(); !contains(got, "systemd 250") {
+	if got := err.Error(); !contains(got, "systemd 246") {
 		t.Errorf("the error should name the version requirement, got %q", got)
 	}
 }
